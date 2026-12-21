@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cotizador JJ</title>
+<link rel="manifest" href="cotizador.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cotizador JJ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#111317">
+<style>
+  :root{--ink:#14161b;--muted:#5d6270;--line:#e6e8ee;--soft:#f4f5f8;--red:#d0102f;--dark:#111317}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--soft)}
+  header{background:var(--dark);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+  header img{height:34px}
+  header b{font-size:17px}
+  main{max-width:520px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+  .card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+  select,input{width:100%;font:inherit;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  select:focus,input:focus{outline:none;border-color:var(--ink)}
+  .foto{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#ddd;margin-top:10px}
+  .precios{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .precios div{background:var(--soft);border-radius:12px;padding:10px}
+  .precios small{display:block;color:var(--muted);font-size:12px}
+  .precios b{font-size:19px}
+  .meta{color:var(--muted);font-size:14px;margin-top:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chips button{font:inherit;font-size:14px;font-weight:700;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .nota{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .res{background:var(--dark);color:#fff;text-align:center}
+  .res small{color:#b9bdc8}
+  .res .m{font-size:40px;font-weight:800;letter-spacing:-.5px;margin:2px 0}
+  .res p{margin:4px 0 0;color:#d9dce3;font-size:14px}
+  .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:14px;border-radius:12px;font-size:16px}
+  .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .err{color:var(--red);font-weight:700}
+  footer{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<header><img src="logo.jpg" alt=""><b>Cotizador JJ Seminuevos</b></header>
+<main>
+  <div class="card">
+    <label for="auto">Auto</label>
+    <select id="auto"><option>Cargando inventario…</option></select>
+    <img class="foto" id="foto" alt="">
+    <div class="meta" id="meta"></div>
+    <div class="precios">
+      <div><small>Contado</small><b id="contado">—</b></div>
+      <div><small>Precio financiado</small><b id="fin">—</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="eng">Enganche</label>
+    <input id="eng" type="number" inputmode="numeric" step="1000">
+    <div class="chips" id="engChips"></div>
+    <p class="nota" id="engNota"></p>
+  </div>
+
+  <div class="card">
+    <label>Plazo</label>
+    <div class="chips" id="plazos"></div>
+  </div>
+
+  <div class="card res">
+    <small>Mensualidad aproximada</small>
+    <div class="m" id="mens">—</div>
+    <p id="det"></p>
+  </div>
+
+  <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Mandar cotización por WhatsApp</a>
+  <a class="btn sec" href="./">Ver la página completa</a>
+  <p class="nota">Referencia con buen historial crediticio (BBVA). Incluye seguro de vida, certificado de estética e IVA de intereses. No incluye el seguro de daños del auto. Sujeto a aprobación de crédito.</p>
+  <footer>El inventario se toma de seminuevosjj.com, así que siempre está al día.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const mx = v => "$" + Math.round(v).toLocaleString("es-MX");
+const plazoMax = a => a>=2022?60 : a>=2020?48 : a>=2019?36 : 24;
+let autos = [], x = null, plazo = 0;
+
+async function cargar(){
+  try{
+    const html = await (await fetch("./?v=" + Date.now(), {cache:"no-store"})).text();
+    const i = html.indexOf("const autos = ["), j = html.indexOf("];", i);
+    if (i < 0 || j < 0) throw new Error("no encontré el inventario");
+    autos = new Function("return " + html.slice(i + "const autos = ".length, j + 1))();
+    $("auto").innerHTML = autos.map((a,k)=>`<option value="${k}">${a.n} ${a.a} · ${a.t}</option>`).join("");
+    elegir();
+  }catch(e){
+    $("auto").innerHTML = "<option>Sin conexión</option>";
+    $("meta").innerHTML = '<span class="err">No se pudo cargar el inventario. Revise su internet y vuelva a abrir.</span>';
+  }
+}
+
+function elegir(){
+  x = autos[+$("auto").value];
+  const fin = x.c + 20000, min = x.sinEng ? 0 : Math.ceil(fin*0.1/1000)*1000;
+  $("foto").src = (x.fotos && x.fotos[0]) || x.foto || "";
+  $("meta").textContent = `${x.color ? x.color + " · " : ""}${x.km.toLocaleString("es-MX")} km · hasta ${plazoMax(x.a)} meses`;
+  $("contado").textContent = mx(x.c);
+  $("fin").textContent = mx(fin);
+  const eng = $("eng");
+  eng.min = min; eng.max = Math.round(fin*0.5); eng.value = min;
+  $("engNota").textContent = x.sinEng ? "Este auto puede salir sin enganche." : `Mínimo ${mx(min)} (10% del precio financiado).`;
+  const ops = (x.sinEng ? [0] : []).concat([0.1,0.2,0.3]);
+  $("engChips").innerHTML = ops.map(p=>{
+    const v = p ? Math.ceil(fin*p/1000)*1000 : 0;
+    return `<button data-v="${v}">${p ? (p*100)+"% · "+mx(v) : "Sin enganche"}</button>`;
+  }).join("");
+  plazo = plazoMax(x.a);
+  let h = ""; for (let m=12; m<=plazoMax(x.a); m+=12) h += `<button data-m="${m}">${m} meses</button>`;
+  $("plazos").innerHTML = h;
+  calcular();
+}
+
+function calcular(){
+  if (!x) return;
+  const fin = x.c + 20000, eng = $("eng");
+  let e = +eng.value || 0; e = Math.max(+eng.min, Math.min(e, +eng.max));
+  const monto = fin - e + 5000 + 5499;
+  const t = (x.tipo==="sedan" ? 0.1799 : 0.1499) * 1.16 / 12;
+  const m = monto*t / (1 - Math.pow(1+t, -plazo));
+  $("mens").textContent = mx(m);
+  $("det").textContent = `${x.n} ${x.a} · ${e ? "Enganche " + mx(e) : "Sin enganche"} · ${plazo} meses`;
+  document.querySelectorAll("#engChips button").forEach(b=>b.classList.toggle("on", +b.dataset.v === e));
+  document.querySelectorAll("#plazos button").forEach(b=>b.classList.toggle("on", +b.dataset.m === plazo));
+  const txt = `Te comparto la cotización del ${x.n} ${x.a} 🚗\n\nPrecio de contado: ${mx(x.c)}\nPrecio financiado: ${mx(fin)}\n${e ? "Enganche: " + mx(e) : "Sin enganche"}\nPlazo: ${plazo} meses\nMensualidad aprox.: ${mx(m)}\n\nEs una referencia con buen historial crediticio, sujeta a aprobación. No incluye el seguro de daños del auto.\n\nJJ Seminuevos · frente a Soriana Insurgentes, Mazatlán`;
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
+}
+
+$("auto").onchange = elegir;
+$("eng").oninput = calcular;
+$("eng").onchange = ()=>{ const e=$("eng"); if(+e.value<+e.min)e.value=e.min; if(+e.value>+e.max)e.value=e.max; calcular(); };
+$("engChips").onclick = ev=>{ const b=ev.target.closest("button"); if(b){ $("eng").value=b.dataset.v; calcular(); } };
+$("plazos").onclick = ev=>{ const b=ev.target.closest("button"); if(b){ plazo=+b.dataset.m; calcular(); } };
+cargar();
+</script>
+</body>
+</html>
