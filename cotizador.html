@@ -88,18 +88,73 @@ const mx = v => "$" + Math.round(v).toLocaleString("es-MX");
 const plazoMax = a => a>=2022?60 : a>=2020?48 : a>=2019?36 : 24;
 let autos = [], x = null, plazo = 0;
 
+// Inventario incluido (copia de la página principal) para que abra aunque la señal esté débil.
+const AUTOS_INCLUIDOS = [
+  {n:"Renault Kangoo Intense", a:2023, t:"Estándar", km:109000, c:224000, tipo:"trabajo", sinEng:true, color:"Blanco",
+   fotos:[1,2,3,4,5,6,7,8,9].map(i=>`autos/kangoo/${i}.jpg`),
+   info:["Motor 1.6 L, 4 cilindros","Transmisión estándar","Capacidad de carga de 750 kg","Puerta lateral corrediza","Puertas traseras asimétricas","Aire acondicionado","Bolsas de aire","Protección de carga para el conductor","Modo ECO","Barras portaequipaje en el techo"]},
+  {n:"Chevrolet Aveo LT", a:2018, t:"Estándar", km:110000, c:138000, tipo:"sedan", sinEng:false, color:"Arena",
+   fotos:[1,2,3,4,5,6,7,8,9,10,11].map(i=>`autos/aveo/${i}.jpg`),
+   info:["Motor 1.6 L, 4 cilindros","Transmisión estándar","Factura original de agencia","Único dueño","Duplicado de llaves","Aire acondicionado","Vidrios y seguros eléctricos","Pantalla multimedia","Rines de aluminio","Faros de niebla"]},
+  {n:"MG MG5 Excite", a:2023, t:"Estándar", km:20000, c:204000, tipo:"sedan", sinEng:false, color:"Plata",
+   fotos:[1,2,3,4,5,6,7,8,9,10,11].map(i=>`autos/mg5/${i}.jpg`),
+   info:["Motor 1.5 L, 4 cilindros","Transmisión estándar","Asientos en piel","Pantalla táctil multimedia","Controles al volante","Aire acondicionado","Vidrios y seguros eléctricos","Sensores de reversa","Faros con luz diurna LED","Rines de aluminio"]},
+  {n:"Chevrolet Tracker RS", a:2025, t:"Automática", km:9000, c:339000, tipo:"suv", sinEng:true, color:"Rojo",
+   fotos:[1,2,3,4,5,6,7,8,9].map(i=>`autos/tracker/${i}.jpg`),
+   info:["Motor 1.2 L turbo","Transmisión automática","Servicios y garantía de agencia","Asientos en piel con costuras rojas","Pantalla táctil con Bluetooth","Controles al volante","Faros LED","Sensores de reversa","Barras de techo","Rines negros RS"]},
+  {n:"Nissan Versa Advance", a:2025, t:"Automático", km:10000, c:309000, tipo:"sedan", sinEng:true, color:"Blanco",
+   fotos:[1,2,3,4,5,6,7,8,9,10].map(i=>`autos/versa25/${i}.jpg`),
+   info:["Motor 1.6 L, 4 cilindros","Transmisión automática CVT","Única dueña","Factura original de agencia","Servicios y garantía de agencia","Encendido por botón","Pantalla táctil con cámara de reversa","Sensores de reversa","Controles al volante","Faros LED y faros de niebla","Rines de aluminio"]},
+  {n:"Nissan Versa SR", a:2024, t:"Automático", km:38000, c:304000, tipo:"sedan", sinEng:true, color:"Gris",
+   fotos:[1,2,3,4,5,6,7,8,9].map(i=>`autos/versasr/${i}.jpg`),
+   info:["Motor 1.6 L, 4 cilindros","Transmisión automática CVT","Único dueño","Factura original de agencia","Encendido por botón","Pantalla táctil con Bluetooth y cámara de reversa","Sensores de reversa","Asientos deportivos con costuras rojas","Alerón trasero","Faros LED y faros de niebla","Rines de aluminio bicolor"]},
+  {n:"Hyundai Grand i10 GL", a:2027, t:"Estándar", km:230, c:260000, tipo:"sedan", sinEng:false, color:"Negro",
+   fotos:[1,2,3,4,5,6,7,8].map(i=>`autos/i10/${i}.jpg`),
+   info:["¡Prácticamente nuevo: solo 230 km!","Motor 1.2 L, 4 cilindros","Transmisión estándar","Único dueño","Factura original de agencia","Garantía de agencia","Duplicado de llaves","Audio Bluetooth y AUX","Aire acondicionado","Bolsas de aire","Vidrios eléctricos"]},
+  {n:"Volkswagen Jetta Comfortline", a:2021, t:"Automático", km:89000, c:269000, tipo:"sedan", sinEng:true, color:"Rojo",
+   fotos:[1,2,3,4,5,6,7,8,9,10].map(i=>`autos/jetta/${i}.jpg`),
+   info:["Motor 1.4 L turbo, 4 cilindros","Transmisión automática","Cámara de reversa","Audio Bluetooth, USB, AUX y radio AM/FM","Aire acondicionado","Vidrios y seguros eléctricos","Bolsas de aire","Duplicado de llaves","Rines de aluminio"]},
+  {n:"Kia K4 LX", a:2025, t:"Automático", km:29000, c:340000, tipo:"sedan", sinEng:true, color:"Gris",
+   fotos:[1,2,3,4,5,6,7,8,9,10,11].map(i=>`autos/k4/${i}.jpg`),
+   info:["Transmisión automática","Garantía de agencia","Cámara de reversa","Sensores de estacionamiento","Pantalla táctil panorámica","Aire acondicionado","Vidrios y seguros eléctricos","Rines de aluminio"]},
+  {n:"Nissan March Advance", a:2018, t:"Automático", km:85000, c:159000, tipo:"sedan", sinEng:true, color:"Rojo",
+   fotos:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(i=>`autos/march/${i}.jpg`),
+   info:["Motor 1.6 L, 4 cilindros","Transmisión automática","Factura original de agencia","Segundo dueño","Aire acondicionado","Vidrios y seguros eléctricos","Pantalla multimedia","Controles al volante","Rines de aluminio","Faros de niebla","Alerón trasero"]},
+  {n:"Hyundai Grand i10 GLS Sedán", a:2024, t:"Automático", km:69000, c:239000, tipo:"sedan", sinEng:false, color:"Gris",
+   fotos:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(i=>`autos/i10gls/${i}.jpg`),
+   info:["Transmisión automática","Única dueña","Factura original de agencia","Duplicado de llaves","Cámara de reversa","Pantalla táctil multimedia","Controles al volante","Rines de aluminio","Luces LED de día","Aire acondicionado","Vidrios y seguros eléctricos"]},
+  {n:"Hyundai HB20 GL", a:2024, t:"Automático", km:48000, c:258000, tipo:"sedan", sinEng:true, color:"Negro",
+   fotos:[1,2,3,4,5,6,7].map(i=>`autos/hb20/${i}.jpg`),
+   info:["Transmisión automática","Único dueño","Factura original de agencia","Garantía y servicios de agencia","Duplicado de llaves","Cámara de reversa","Apple CarPlay y Android Auto","Audio Bluetooth y radio AM/FM","Vidrios y seguros eléctricos","Aire acondicionado"]}
+];
+
+function pintar(lista){
+  autos = lista;
+  const prev = x ? x.n + x.a : null;
+  $("auto").innerHTML = autos.map((a,k)=>`<option value="${k}">${a.n} ${a.a} · ${a.t}</option>`).join("");
+  const k = prev ? autos.findIndex(a => a.n + a.a === prev) : -1;
+  if (k >= 0) $("auto").value = k;
+  elegir();
+}
+
 async function cargar(){
+  // 1) Al instante: lo último guardado en este celular, o la lista incluida.
+  let guardado = null;
+  try { guardado = JSON.parse(localStorage.getItem("jj_autos") || "null"); } catch(e) {}
+  pintar(Array.isArray(guardado) && guardado.length ? guardado : AUTOS_INCLUIDOS);
+  // 2) En segundo plano: la lista más nueva de la página, con límite de 8 segundos.
   try{
-    const html = await (await fetch("./?v=" + Date.now(), {cache:"no-store"})).text();
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    const html = await (await fetch("./?v=" + Date.now(), {cache:"no-store", signal: ctl.signal})).text();
+    clearTimeout(t);
     const i = html.indexOf("const autos = ["), j = html.indexOf("];", i);
-    if (i < 0 || j < 0) throw new Error("no encontré el inventario");
-    autos = new Function("return " + html.slice(i + "const autos = ".length, j + 1))();
-    $("auto").innerHTML = autos.map((a,k)=>`<option value="${k}">${a.n} ${a.a} · ${a.t}</option>`).join("");
-    elegir();
-  }catch(e){
-    $("auto").innerHTML = "<option>Sin conexión</option>";
-    $("meta").innerHTML = '<span class="err">No se pudo cargar el inventario. Revise su internet y vuelva a abrir.</span>';
-  }
+    if (i < 0 || j < 0) return;
+    const nuevos = new Function("return " + html.slice(i + "const autos = ".length, j + 1))();
+    if (Array.isArray(nuevos) && nuevos.length) {
+      try { localStorage.setItem("jj_autos", JSON.stringify(nuevos)); } catch(e) {}
+      if (JSON.stringify(nuevos) !== JSON.stringify(autos)) pintar(nuevos);
+    }
+  }catch(e){ /* sin señal: se queda con la lista incluida */ }
 }
 
 function elegir(){
