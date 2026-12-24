@@ -71,6 +71,11 @@
     <div class="chips" id="plazos"></div>
   </div>
 
+  <div class="card">
+    <label>Tasa de interés anual</label>
+    <div class="chips" id="tasas"></div>
+    <p class="nota" id="tasaNota"></p>
+  </div>
   <div class="card res">
     <small>Mensualidad aproximada</small>
     <div class="m" id="mens">—</div>
@@ -86,7 +91,9 @@
 const $ = id => document.getElementById(id);
 const mx = v => "$" + Math.round(v).toLocaleString("es-MX");
 const plazoMax = a => a>=2022?60 : a>=2020?48 : a>=2019?36 : 24;
-let autos = [], x = null, plazo = 0;
+let autos = [], x = null, plazo = 0, tasaSel = null;
+const TASAS = [{k:"sedan",n:"Sedán",v:0.1799},{k:"suv",n:"SUV / camioneta",v:0.1499},{k:"nomina",n:"Nómina",v:0.1299}];
+const pct = v => (v*100).toFixed(2) + "%";
 
 // Inventario incluido (copia de la página principal) para que abra aunque la señal esté débil.
 const AUTOS_INCLUIDOS = [
@@ -179,6 +186,8 @@ function elegir(){
     return `<button data-v="${v}">${p ? (p*100)+"% · "+mx(v) : "Sin enganche"}</button>`;
   }).join("");
   plazo = plazoMax(x.a);
+  tasaSel = x.tipo==="sedan" ? "sedan" : "suv";
+  $("tasas").innerHTML = TASAS.map(t=>`<button data-k="${t.k}">${t.n} · ${pct(t.v)}</button>`).join("");
   let h = ""; for (let m=12; m<=plazoMax(x.a); m+=12) h += `<button data-m="${m}">${m} meses</button>`;
   $("plazos").innerHTML = h;
   calcular();
@@ -189,7 +198,10 @@ function calcular(){
   const fin = x.c + 20000, eng = $("eng");
   let e = +eng.value || 0; e = Math.max(+eng.min, Math.min(e, +eng.max));
   const monto = fin - e + 5000 + 5499;
-  const t = (x.tipo==="sedan" ? 0.1799 : 0.1499) * 1.16 / 12;
+  const ta = TASAS.find(t=>t.k===tasaSel) || TASAS[0];
+  const t = ta.v * 1.16 / 12;
+  $("tasaNota").textContent = `Tasa ${pct(ta.v)} anual + IVA = ${pct(ta.v*1.16)} · ${pct(t)} mensual` + (ta.k==="nomina" ? " · solo con nómina en el banco" : "");
+  document.querySelectorAll("#tasas button").forEach(b=>b.classList.toggle("on", b.dataset.k === ta.k));
   const m = monto*t / (1 - Math.pow(1+t, -plazo));
   $("mens").textContent = mx(m);
   $("det").textContent = `${x.n} ${x.a} · ${e ? "Enganche " + mx(e) : "Sin enganche"} · ${plazo} meses`;
@@ -203,6 +215,7 @@ $("auto").onchange = elegir;
 $("eng").oninput = calcular;
 $("eng").onchange = ()=>{ const e=$("eng"); if(+e.value<+e.min)e.value=e.min; if(+e.value>+e.max)e.value=e.max; calcular(); };
 $("engChips").onclick = ev=>{ const b=ev.target.closest("button"); if(b){ $("eng").value=b.dataset.v; calcular(); } };
+$("tasas").onclick = ev=>{ const b=ev.target.closest("button"); if(b){ tasaSel=b.dataset.k; calcular(); } };
 $("plazos").onclick = ev=>{ const b=ev.target.closest("button"); if(b){ plazo=+b.dataset.m; calcular(); } };
 cargar();
 </script>
