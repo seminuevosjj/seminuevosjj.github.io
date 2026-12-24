@@ -90,6 +90,9 @@ let autos = [], x = null, plazo = 0;
 
 // Inventario incluido (copia de la página principal) para que abra aunque la señal esté débil.
 const AUTOS_INCLUIDOS = [
+  {n:"Renault Kwid Intense", a:2020, t:"Estándar", km:80000, c:119000, tipo:"sedan", sinEng:false, color:"Plata",
+   fotos:[1,2,3,4,5,6,7,8,9].map(i=>`autos/kwid/${i}.jpg`),
+   info:["Motor 1.0 L, 3 cilindros","Transmisión estándar","Factura original de agencia","Única dueña","Duplicado de llaves","Aire acondicionado","Vidrios y seguros eléctricos y manuales","Audio Bluetooth y radio AM/FM","Bolsas de aire"]},
   {n:"Renault Kangoo Intense", a:2023, t:"Estándar", km:109000, c:224000, tipo:"trabajo", sinEng:true, color:"Blanco",
    fotos:[1,2,3,4,5,6,7,8,9].map(i=>`autos/kangoo/${i}.jpg`),
    info:["Motor 1.6 L, 4 cilindros","Transmisión estándar","Capacidad de carga de 750 kg","Puerta lateral corrediza","Puertas traseras asimétricas","Aire acondicionado","Bolsas de aire","Protección de carga para el conductor","Modo ECO","Barras portaequipaje en el techo"]},
