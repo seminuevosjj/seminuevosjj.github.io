@@ -401,6 +401,9 @@
 <script>
 // Inventario: para agregar fotos, pon el nombre del archivo en "foto" (ej. "fotos/kangoo.jpg").
 const autos = [
+  {n:"Hyundai Accent GL", a:2022, t:"Estándar", km:60000, c:209000, tipo:"sedan", sinEng:false, color:"Rojo",
+   fotos:[1,2,3,4,5,6,7,8,9,10].map(i=>`autos/accent/${i}.jpg`),
+   info:["Motor 1.6 L, 4 cilindros","Transmisión estándar","Factura original de agencia","Única dueña","Servicios de agencia","Duplicado de llaves","Aire acondicionado","Vidrios y seguros eléctricos","Audio Bluetooth, USB, AUX y radio AM/FM","Bolsas de aire"]},
   {n:"Renault Kwid Intense", a:2020, t:"Estándar", km:80000, c:119000, tipo:"sedan", sinEng:false, color:"Plata",
    fotos:[1,2,3,4,5,6,7,8,9].map(i=>`autos/kwid/${i}.jpg`),
    info:["Motor 1.0 L, 3 cilindros","Transmisión estándar","Factura original de agencia","Única dueña","Duplicado de llaves","Aire acondicionado","Vidrios y seguros eléctricos y manuales","Audio Bluetooth y radio AM/FM","Bolsas de aire"]},
